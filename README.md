@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/banner.png" width="100%"></p>
+
 # Arabic Machine Translation with TURJUMAN
 
 Translating sentences from 20 languages into Modern Standard Arabic with **TURJUMAN**, an AraT5-based neural machine translation model, with batch translation and BLEU / chrF scoring from the command line.
