@@ -1,57 +1,98 @@
-# Arabic-Machine-Translation (TURJUMAN)
+# Arabic Machine Translation with TURJUMAN
+
+Translating sentences from 20 languages into Modern Standard Arabic with **TURJUMAN**, an AraT5-based neural machine translation model, with batch translation and BLEU / chrF scoring from the command line.
 
 <p align="center">
-  <img src="Picture1.png">
+  <img src="assets/turjuman.png">
 </p>
-TURJUMAN is a multilingual machine translation toolkit that uses the AraT5 model trained on the AraOPUS-20 dataset. It outperforms baselines on evaluation metrics like BLEU, METEOR, and TER.
-## List of languages supported:
-The supported languages for translation into Arabic using TURJUMAN are Arabic, Bulgarian, Bosnian, Czech, Danish, German, Greek, English, Spanish, French, Hindi, Italian, Korean, Polish, Portuguese, Russian, Turkish, Cebuano, Scots Gaelic, Tamashek, and Yoruba.
 
-## Data:
-The model has been trained using parallel data that is publicly available. The AraOPUS-20 dataset is used as a benchmark and is also included in the toolkit to evaluate the performance of Arabic machine translation models. However, the document does not provide any specific details regarding the datasets used in training TURJUMAN models.
+---
 
-## Example:
-1.	Original (English): Hello, how are you?
-   
-    Translation (Arabic): مرحبا ، كيف حالك ؟
+## Overview
 
-3.	Original (Spanish): ¿Hola, cómo estás?
-   
-    Translation (Arabic): مرحبا ، كيف حالك ؟
+TURJUMAN (Nagoudi et al., 2022) is an **AraT5** text-to-text transformer fine-tuned for translation into Arabic on **AraOPUS-20**, a parallel corpus built from OPUS for 20 source languages. It needs no source-language tag: the same model reads any of the supported languages and writes Arabic.
 
-5.	Original (Korean): 안녕하세요. 어떻게 지내세요?
-   
-    Translation (Arabic): حسنا ، ما هي المشكلة ؟
+**Supported source languages:** Bosnian, Bulgarian, Cebuano, Czech, Danish, English, French, German, Greek, Hindi, Italian, Korean, Polish, Portuguese, Russian, Scots Gaelic, Spanish, Tamashek, Turkish, Yoruba.
 
-7.	Original (Bulgarian): Здравей, как си?
-   
-    Translation (Arabic): مرحبا ، كيف حالك ؟
+---
 
-9.	Original (Greek): Γεια πώς είσαι?
-    
-    Translation (Arabic): مرحبا ، كيف حالك ؟
+## Project Structure
 
-11.	Original (Danish): Hej, hvordan går det?
-    
-    Translation (Arabic): مرحبا ، كيف حالك ؟
+```
+Arabic-Machine-Translation/
+│
+├── translate.py
+├── TURJUMAN.ipynb
+├── requirements.txt
+├── README.md
+│
+├── examples/
+│   └── greetings.tsv
+│
+└── assets/
+    └── turjuman.png
+```
 
-13.	Original (Russian): Привет, как дела?
-    
-    Translation (Arabic): مرحبا ، كيف حالك ؟
+---
 
-15.	Original (Hindi): नमस्ते, आप कैसे हैं?
-    
-    Translation (Arabic): مرحبا ، كيف حالك ؟
+## Results
 
+The notebook translates the same greeting, *"Hello, how are you?"*, from 8 languages:
 
-## 	Conclusion:
-The TURJUMAN toolkit is a comprehensive set of tools and resources designed for neural machine translation from 20 different languages to Modern Standard Arabic. It employs the state-of-the-art AraT5 model, which is a text-to-text Transformer model, as the core translation engine, allowing for more accurate and efficient language translation.
+| Source language | Input | Output | Correct? |
+|-----------------|-------|--------|----------|
+| English | Hello, how are you? | مرحبا ، كيف حالك ؟ | ✓ |
+| Spanish | ¿Hola, cómo estás? | مرحبا ، كيف حالك ؟ | ✓ |
+| Korean | 안녕하세요. 어떻게 지내세요? | حسنا ، ما هي المشكلة ؟ ("Well, what's the problem?") | ✗ |
+| Bulgarian | Здравей, как си? | مرحبا ، كيف حالك ؟ | ✓ |
+| Greek | Γεια πώς είσαι? | مرحبا ، كيف حالك ؟ | ✓ |
+| Danish | Hej, hvordan går det? | مرحبا ، كيف حالك ؟ | ✓ |
+| Russian | Привет, как дела? | مرحبا ، كيف حالك ؟ | ✓ |
+| Hindi | नमस्ते, आप कैसे हैं? | مرحبا ، كيف حالك ؟ | ✓ |
 
-## 	Reference:
-1.	https://arxiv.org/pdf/2206.03933v1.pdf
-2.	https://turjuman.readthedocs.io/en/latest/
-3.	https://huggingface.co/UBC-NLP/turjuman
-4.	https://github.com/ubc-nlp/turjuman
-5.	https://shorturl.at/dlFK8
- 
-  
+**7 of 8 correct.** The Korean sentence is the only one with two clauses (*"Hello. How are you doing?"*) and the model mistranslates the second; Korean is also one of the lower-resource pairs in AraOPUS-20. One greeting per language is a smoke test, not an evaluation: `translate.py` scores any test set with BLEU and chrF.
+
+---
+
+## Installation & Running
+
+```bash
+conda create -n turjuman python=3.11 -y
+conda activate turjuman
+
+pip install -r requirements.txt
+
+python translate.py "Machine translation into Arabic has improved a lot."
+```
+
+---
+
+## CLI Runner
+
+```bash
+python translate.py "Bonjour, comment allez-vous ?"
+
+python translate.py --file examples/greetings.tsv
+
+python translate.py --file my_test_set.tsv --batch-size 16 --beams 5 --output translations.tsv
+```
+
+Input file format: one sentence per line, tab-separated `source<TAB>reference`. If a reference column is present, BLEU and chrF are printed (chrF is more reliable than BLEU for Arabic, where one word can carry a prefix, a stem and a suffix).
+
+---
+
+## Tech Stack
+
+| Component | Technology |
+|-----------|-----------|
+| Model | `UBC-NLP/turjuman` (AraT5) |
+| Inference | Hugging Face Transformers · PyTorch |
+| Evaluation | sacreBLEU (BLEU, chrF) |
+
+---
+
+## References
+
+1. Nagoudi, Elmadany & Abdul-Mageed, *TURJUMAN: A Public Toolkit for Neural Arabic Machine Translation*, 2022 — https://arxiv.org/abs/2206.03933
+2. https://huggingface.co/UBC-NLP/turjuman
+3. https://github.com/UBC-NLP/turjuman
