@@ -16,6 +16,20 @@ TURJUMAN (Nagoudi et al., 2022) is an **AraT5** text-to-text transformer fine-tu
 
 ---
 
+## Pipeline
+
+```mermaid
+flowchart LR
+    A[sentences in 20 languages] --> B[batch of 8]
+    B --> M[TURJUMAN<br/>AraT5 · beam 4]
+    M --> O[Arabic MSA]
+    R[reference column?] -->|yes| S[sacreBLEU<br/>BLEU · chrF]
+    O --> S
+    style M fill:#6a3fb5,color:#fff
+```
+
+---
+
 ## Project Structure
 
 ```
